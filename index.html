@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MOBO – Onboarding Prototype</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&family=Inter:wght@600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;background:#1e1e1e}
+#phone{position:absolute;left:50%;top:50%;width:393px;height:852px;border-radius:50px;overflow:hidden;font-family:Poppins,sans-serif;color:#000;user-select:none}
+.screen{position:absolute;inset:0;display:none;overflow:hidden}
+.screen.on{display:block;animation:in .25s ease}
+@keyframes in{from{opacity:0}to{opacity:1}}
+.screen *{position:absolute;white-space:nowrap}
+img{display:block;object-fit:cover;pointer-events:none}
+button{border:0;background:none;font:inherit;color:inherit;cursor:pointer}
+.full{left:0;top:0;width:393px;height:852px}
+.base{left:-29px;top:0;width:477px;height:872px;background:#f9f9f9}
+.status{left:2px;top:9px;width:390px;height:48px}
+.status span{left:29px;top:15px;font:600 18px/normal "SF Pro Display",-apple-system,Inter,sans-serif;letter-spacing:-.18px}
+.status img{right:25.33px;top:19.5px;width:78.671px;height:13px}
+.island{left:137px;top:14px;width:120px;height:37px;border-radius:18.5px;background:#000}
+.skip{left:360.5px;top:88px;transform:translateX(-50%);font-size:13px;line-height:16px;text-decoration:underline;text-underline-position:from-font}
+.homebar{left:130px;top:839px;width:140px;height:3px;border-radius:1px;background:#d9d9d9}
+.next{width:82px;height:53px;border-radius:29px;background:#fff}
+.next span{position:static;display:block;transform:rotate(180deg);font:600 35px/48px Poppins,sans-serif}
+.dots{top:94px;width:62px;height:4px}
+.title{left:24px;top:308px;width:350px;font-weight:700;font-size:22px;line-height:28px}
+.screen .title{white-space:normal}
+.opt{left:19px;width:353px;height:59px;border-radius:22px;background:#407d01;color:#fff;text-align:left;padding:1px 23px 0 49px;font-weight:700;font-size:18px;line-height:36px}
+.opt.sel{background:#1d3901;filter:drop-shadow(var(--glow))}
+.brings{top:205px;width:167px;height:59px;border-radius:22px;background:#407d01;color:#fff;font-weight:600;font-size:18px;line-height:36px;filter:drop-shadow(0 1px 3.5px #7aec04);white-space:pre}
+.brings.sel{background:#1d3901;filter:drop-shadow(0 -1px 5.35px #a5f653)}
+.hello{top:129px;width:223px;height:119px;color:#1d3901}
+.hello p{left:0;font-weight:800;font-size:40px;line-height:48px}
+.hello p.sub{top:96px;font-weight:600;font-size:15px;line-height:normal;letter-spacing:-.3px}
+
+/* Skip popup: blurs the screen behind it, as in the design */
+.screen.blurred > :not(.status,.island,.dots,.popup,.topstrip){filter:blur(3.9px);pointer-events:none}
+.popup{left:21px;top:285px;width:355px;height:282px;z-index:5;display:none;text-align:center}
+.blurred .popup{display:block}
+.popup .card{left:0;top:0;width:355px;height:268px;border-radius:25px;background:#fff}
+.popup .sad{left:120px;top:0;width:113px;height:142px}
+.popup .fade{left:0;top:0;width:355px;height:282px;border-radius:25px;transform:rotate(180deg);background:linear-gradient(170.32deg,#fff 52.918%,rgba(255,255,255,0) 65.531%)}
+.popup h2{left:65px;top:138px;width:221px;font-size:15px;font-weight:600;line-height:16px;text-align:left}
+.popup .msg{left:52px;top:162px;width:251px;font-size:9px;line-height:13px}
+.popup .stay{left:67px;top:197px;width:217px;height:43px;border-radius:13px;background:#54a600;color:#fff;font-weight:700;font-size:12px;line-height:13px}
+.popup .later{left:130.5px;top:239px;width:94px;height:33px;font-size:12px;line-height:13px;text-decoration:underline;text-underline-position:from-font}
+
+/* Keeps the exported status bar sharp behind the popup */
+.topstrip{left:0;top:0;width:393px;height:64px;background:url(assets/location.png) 0 0/393px 852px;display:none}
+.blurred .topstrip{display:block}
+.missing{left:30px;top:300px;width:333px;padding:20px;border-radius:20px;background:#fff;text-align:center;font-size:14px;line-height:22px}
+.screen .missing{white-space:normal;display:none}
+.screen.noimg .missing{display:block}
+.screen.noimg{background:#6acd01}
+.screen.noimg .shot{display:none}
+</style>
+</head>
+<body>
+<div id="phone"></div>
+
+<script>
+const A = 'assets/';
+const img = (src, style, cls='') => `<img class="${cls}" src="${A+src}" alt="" style="${style}">`;
+const full = 'left:0;top:0;width:393px;height:852px';
+const status = `<div class="status"><img src="${A}status-right.svg" alt=""><span>09:47</span></div><div class="island"></div>`;
+const skip = `<button class="skip" data-act="skip">Skip</button>`;
+const homebar = (left=130) => `<div class="homebar" style="left:${left}px"></div>`;
+const next = (left, top) => `<button class="next" data-act="next" style="left:${left}px;top:${top}px" aria-label="Next"><span>&lt;</span></button>`;
+const dots = (src, left) => img(src, `left:${left}px`, 'dots');
+const hello = left => `<div class="hello" style="left:${left}px"><p style="top:0">‘HELLO’</p><p style="top:48px">I AM MOBO</p><p class="sub">Your Pre-Loved Phone Bestie!</p></div>`;
+const popup = `<div class="popup">
+  <div class="card"></div>${img('mobo-sad.png','', 'sad')}<div class="fade"></div>
+  <h2>Aww… skipping already? 🥺💔</h2>
+  <p class="msg">I was so excited to show you around…<br>But it’s okay! I’ll be right here whenever you need me. 💚</p>
+  <button class="stay" data-act="stay">Stay with Mobo 💚</button>
+  <button class="later" data-act="later">Maybe Later</button>
+</div>`;
+
+// Question screens share one layout
+const question = (title, options, selected, glow, dotsHtml) =>
+  `<div class="base"></div>
+   ${img('bg-plane1.png','left:-9px;top:-17px;width:409px;height:886px')}
+   ${img('bg-plane3.png',full+';filter:blur(2px)')}
+   ${status}${skip}${homebar()}
+   <div style="--glow:${glow}">${options.map((o,i)=>`<button class="opt${i===selected?' sel':''}" data-act="pick" style="top:${395+i*80}px">${o}</button>`).join('')}</div>
+   ${img('mobo-notebook.png','left:64px;top:115px;width:250px;height:167px')}
+   ${next(290,735)}<p class="title">${title}</p>${dotsHtml}`;
+
+// Budget progress dots: same sizes and colours as the other screens, one step further on
+const budgetDots = `<svg class="dots" style="left:20px" width="62" height="4" fill="#407D01">
+  ${[2,8,14,20,54,60].map(x=>`<circle cx="${x}" cy="2" r="2" opacity=".35"/>`).join('')}<rect x="24" width="26" height="4" rx="2"/></svg>`;
+
+// Screens shown from a full-frame Figma export (PNG), with tap areas on top
+const exported = (file, frame, hotspots) =>
+  `<img class="full shot" src="${A+file}" alt="" onerror="this.parentNode.classList.add('noimg')">
+   <div class="missing"><b>Screen not added yet</b><br>Export the Figma frame “${frame}” as PNG 3x<br>and save it as assets/${file}</div>
+   ${hotspots}`;
+const hot = (act,x,y,w,h,label) => `<button data-act="${act}" aria-label="${label}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"></button>`;
+
+const screens = {
+  splash: `<div class="full" style="background:#6acd01" data-act="next"></div>
+    ${img('logo-m.png','left:125.5px;top:396.5px;width:59px;height:59px;pointer-events:none')}
+    <p style="left:180.5px;top:402px;font-weight:600;font-size:40px;line-height:48px;pointer-events:none">OBO</p>
+    <p style="left:125px;top:767px;font-weight:600;font-size:13px;line-height:42px">Pre-Loved. Re-Loved.</p>
+    ${status}`,
+
+  hello: `<div class="base"></div>${img('bg-hello.png','left:2px;top:0;width:393px;height:852px')}
+    <div class="full" style="border:1px solid #000"></div>
+    ${status}${next(292,733)}${skip}${homebar(121)}${hello(25)}${dots('dots-hello.svg',25)}${popup}`,
+
+  brings: `<div class="base"></div>${img('bg-brings.png',full)}${status}${skip}
+    <p style="left:20px;top:119px;color:#1d3901;font-weight:800;font-size:25px;line-height:36px">"Hey there!</p>
+    <p style="left:20px;top:155px;color:#1d3901;font-weight:800;font-size:24px;line-height:36px;white-space:pre"> What brings you to MOBO?"</p>
+    <button class="brings sel" data-act="pick" style="left:22px"> buy a phone</button>
+    <button class="brings" data-act="pick" style="left:196px">Sell my phone</button>
+    ${homebar()}${next(292,735)}${dots('dots-brings.svg',20)}${popup}`,
+
+  matters: `<div class="base"></div>${img('bg-plane3.png',full+';filter:blur(2px)')}${status}${skip}${homebar()}
+    <div style="--glow:0 -1px 8.95px #a5f653">${['Videography','Photography','Gaming','Performance &amp; Speed'].map((o,i)=>`<button class="opt${i?'':' sel'}" data-act="pick" style="top:${395+i*80}px">${o}</button>`).join('')}</div>
+    ${img('mobo-notebook.png','left:64px;top:115px;width:250px;height:167px')}${next(290,735)}
+    <p class="title">What matters most to you in a smartphone?</p>${dots('dots-matters.svg',21)}${popup}`,
+
+  brand: question('What smartphone brand do you prefer',
+    ['Apple','Samsung','Vivo, Oppo, Onepluse &amp; Other','No Preference'], 0, '0 -1px 8.9px #54a600',
+    dots('dots-brand.svg',20) + img('dots-brand-active.svg','left:38px;top:94px;width:26px;height:4px')) + popup,
+
+  budget: question('How much are you planning to spend?',
+    ['₹1,20,000 – ₹1,60,000','₹80,000 – ₹1,20,000','₹40,000 – ₹80,000','Below ₹40,000'], 1, '0 -1px 8.9px #54a600',
+    budgetDots) + popup,
+
+  location: exported('location.png','iPhone 16 - 20',
+    hot('skip',340,82,42,28,'Skip') + hot('next',21,734,352,53,'Allow Location') + hot('next',150,792,94,26,'Maybe Later')) + '<div class="topstrip"></div>' + popup,
+
+  allset: exported('allset.png','iPhone 16 - 25', hot('restart',20,734,352,53,'Find My Phone'))
+};
+
+const order = Object.keys(screens);
+const phone = document.getElementById('phone');
+phone.innerHTML = order.map(k=>`<section class="screen" id="${k}">${screens[k]}</section>`).join('');
+
+let current, timer;
+function show(name){
+  clearTimeout(timer);
+  current = name;
+  phone.querySelectorAll('.screen').forEach(s=>{s.classList.remove('blurred'); s.classList.toggle('on', s.id===name)});
+  if(name==='splash') timer = setTimeout(()=>show('hello'), 2200);
+  history.replaceState(null,'','#'+name);
+}
+
+phone.addEventListener('click', e=>{
+  const el = e.target.closest('[data-act]');
+  if(!el) return;
+  const screen = document.getElementById(current);
+  switch(el.dataset.act){
+    case 'next':    show(order[order.indexOf(current)+1]); break;
+    case 'skip':    screen.classList.add('blurred'); break;
+    case 'stay':    screen.classList.remove('blurred'); break;
+    case 'later':   show('allset'); break;
+    case 'restart': show('splash'); break;
+    case 'pick':
+      el.parentNode.querySelectorAll('.opt,.brings').forEach(b=>b.classList.toggle('sel', b===el)); break;
+  }
+});
+
+// Fit the 393×852 frame into any window
+function fit(){
+  const s = Math.min(innerWidth/393, innerHeight/852);
+  const small = innerWidth < 500;
+  phone.style.transform = `translate(-50%,-50%) scale(${small ? s : Math.min(s*0.95, 1.2)})`;
+}
+addEventListener('resize', fit); fit();
+
+const [start, state] = location.hash.slice(1).split(':');
+show(order.includes(start) ? start : 'splash');
+if(state==='popup') document.getElementById(current).classList.add('blurred');
+</script>
+</body>
+</html>
