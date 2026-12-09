@@ -36,6 +36,23 @@ button{border:0;background:none;font:inherit;color:inherit;cursor:pointer}
 .hello p{left:0;font-weight:800;font-size:40px;line-height:48px}
 .hello p.sub{top:96px;font-weight:600;font-size:15px;line-height:normal;letter-spacing:-.3px}
 
+/* Motion: titles rise in, the character floats / breathes. Layout is untouched. */
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
+.screen.on .title,.screen.on .t{animation:rise .6s cubic-bezier(.2,.8,.2,1) .15s both}
+.screen.on .hello p:nth-child(1){animation:rise .6s cubic-bezier(.2,.8,.2,1) .10s both}
+.screen.on .hello p:nth-child(2){animation:rise .6s cubic-bezier(.2,.8,.2,1) .25s both}
+.screen.on .hello p:nth-child(3){animation:rise .6s cubic-bezier(.2,.8,.2,1) .40s both}
+.screen.on .opt,.screen.on .brings{animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
+.screen.on .opt:nth-of-type(1){animation-delay:.30s}.screen.on .opt:nth-of-type(2){animation-delay:.38s}
+.screen.on .opt:nth-of-type(3){animation-delay:.46s}.screen.on .opt:nth-of-type(4){animation-delay:.54s}
+.screen.on .brings{animation-delay:.35s}
+.float{animation:float 3.2s ease-in-out infinite}
+.breathe{transform-origin:50% 88%;animation:breathe 4s ease-in-out infinite}
+.screen.on .shot{animation:rise .6s cubic-bezier(.2,.8,.2,1) both}
+@media (prefers-reduced-motion:reduce){.screen *{animation:none!important}}
+
 /* Skip popup: blurs the screen behind it, as in the design */
 .screen.blurred > :not(.status,.island,.dots,.popup,.topstrip){filter:blur(3.9px);pointer-events:none}
 .popup{left:21px;top:285px;width:355px;height:282px;z-index:5;display:none;text-align:center}
@@ -86,7 +103,7 @@ const question = (title, options, selected, glow, dotsHtml) =>
    ${img('bg-plane3.png',full+';filter:blur(2px)')}
    ${status}${skip}${homebar()}
    <div style="--glow:${glow}">${options.map((o,i)=>`<button class="opt${i===selected?' sel':''}" data-act="pick" style="top:${395+i*80}px">${o}</button>`).join('')}</div>
-   ${img('mobo-notebook.png','left:64px;top:115px;width:250px;height:167px')}
+   ${img('mobo-notebook.png','left:64px;top:115px;width:250px;height:167px','float')}
    ${next(290,735)}<p class="title">${title}</p>${dotsHtml}`;
 
 // Budget progress dots: same sizes and colours as the other screens, one step further on
@@ -107,20 +124,20 @@ const screens = {
     <p style="left:125px;top:767px;font-weight:600;font-size:13px;line-height:42px">Pre-Loved. Re-Loved.</p>
     ${status}`,
 
-  hello: `<div class="base"></div>${img('bg-hello.png','left:2px;top:0;width:393px;height:852px')}
+  hello: `<div class="base"></div>${img('bg-hello.png','left:2px;top:0;width:393px;height:852px','breathe')}
     <div class="full" style="border:1px solid #000"></div>
     ${status}${next(292,733)}${skip}${homebar(121)}${hello(25)}${dots('dots-hello.svg',25)}${popup}`,
 
-  brings: `<div class="base"></div>${img('bg-brings.png',full)}${status}${skip}
-    <p style="left:20px;top:119px;color:#1d3901;font-weight:800;font-size:25px;line-height:36px">"Hey there!</p>
-    <p style="left:20px;top:155px;color:#1d3901;font-weight:800;font-size:24px;line-height:36px;white-space:pre"> What brings you to MOBO?"</p>
+  brings: `<div class="base"></div>${img('bg-brings.png',full,'breathe')}${status}${skip}
+    <p class="t" style="left:20px;top:119px;color:#1d3901;font-weight:800;font-size:25px;line-height:36px">"Hey there!</p>
+    <p class="t" style="left:20px;top:155px;color:#1d3901;font-weight:800;font-size:24px;line-height:36px;white-space:pre"> What brings you to MOBO?"</p>
     <button class="brings sel" data-act="pick" style="left:22px"> buy a phone</button>
     <button class="brings" data-act="pick" style="left:196px">Sell my phone</button>
     ${homebar()}${next(292,735)}${dots('dots-brings.svg',20)}${popup}`,
 
   matters: `<div class="base"></div>${img('bg-plane3.png',full+';filter:blur(2px)')}${status}${skip}${homebar()}
     <div style="--glow:0 -1px 8.95px #a5f653">${['Videography','Photography','Gaming','Performance &amp; Speed'].map((o,i)=>`<button class="opt${i?'':' sel'}" data-act="pick" style="top:${395+i*80}px">${o}</button>`).join('')}</div>
-    ${img('mobo-notebook.png','left:64px;top:115px;width:250px;height:167px')}${next(290,735)}
+    ${img('mobo-notebook.png','left:64px;top:115px;width:250px;height:167px','float')}${next(290,735)}
     <p class="title">What matters most to you in a smartphone?</p>${dots('dots-matters.svg',21)}${popup}`,
 
   brand: question('What smartphone brand do you prefer',
