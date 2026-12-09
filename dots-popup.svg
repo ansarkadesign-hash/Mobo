@@ -1,0 +1,18 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="70" height="12" viewBox="0 0 70 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Group 6" filter="url(#filter0_f_0_19)">
+<circle id="Ellipse 2" opacity="0.35" cx="34" cy="6" r="2" fill="#407D01"/>
+<circle id="Ellipse 3" opacity="0.35" cx="40" cy="6" r="2" fill="#407D01"/>
+<circle id="Ellipse 4" opacity="0.35" cx="46" cy="6" r="2" fill="#407D01"/>
+<circle id="Ellipse 5" opacity="0.35" cx="52" cy="6" r="2" fill="#407D01"/>
+<circle id="Ellipse 6" opacity="0.35" cx="58" cy="6" r="2" fill="#407D01"/>
+<circle id="Ellipse 7" opacity="0.35" cx="64" cy="6" r="2" fill="#407D01"/>
+<rect id="Rectangle 13" x="4" y="4" width="26" height="4" rx="2" fill="#407D01"/>
+</g>
+<defs>
+<filter id="filter0_f_0_19" x="0" y="0" width="70" height="12" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="2" result="effect1_foregroundBlur_0_19"/>
+</filter>
+</defs>
+</svg>
