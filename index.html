@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MOBO – Onboarding Prototype</title>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&family=Inter:wght@600&family=Roboto:wght@400&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{height:100%;overflow:hidden;background:#1e1e1e}
@@ -162,10 +163,10 @@ const screens = {
   login: `<div class="base"></div>
     ${img('bg-plane1.png','left:-9px;top:-17px;width:409px;height:886px')}
     ${img('bg-plane3.png',full+';filter:blur(11.4px)')}
-    <div class="full" data-act="next" style="cursor:pointer"></div>
+    <div class="full" data-act="bgnext" style="cursor:pointer"></div>
     ${status}${homebar()}
     <p class="login-title">Sign In to Stay Connected.</p>
-    <button class="lg lg1" data-act="next">Continue with Email</button>
+    <button class="lg lg1" data-act="google">Continue with Email</button>
     <button class="lg lg2" data-act="next">Continue with Phone Number</button>
     <p class="login-or">OR</p>`,
 
@@ -179,6 +180,48 @@ document.head.insertAdjacentHTML('beforeend','<style>.topstrip{background:url('+
 const order = Object.keys(screens);
 const phone = document.getElementById('phone');
 phone.innerHTML = order.map(k=>`<section class="screen" id="${k}">${screens[k]}</section>`).join('');
+
+/* ===== Supabase (Google sign-in + saving answers) =====
+   Paste your two values below. While they are empty the prototype works as before. */
+const SUPABASE_URL = '';       // e.g. https://abcdxyz.supabase.co
+const SUPABASE_ANON_KEY = '';  // the anon public key (never the service_role key)
+const sb = (SUPABASE_URL && SUPABASE_ANON_KEY && window.supabase)
+  ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { flowType: 'pkce' } }) : null;
+
+const ANSWERS = {
+  brings:  ['intent',          ['buy','sell']],
+  matters: ['priority',        ['videography','photography','gaming','performance']],
+  brand:   ['preferred_brand', ['apple','samsung','other','no_preference']],
+  budget:  ['budget_range',    ['120000-160000','80000-120000','40000-80000','below-40000']]
+};
+let skippedOnboarding = false;
+function readAnswers(){
+  const a = {};
+  for (const [id,[col,vals]] of Object.entries(ANSWERS)) {
+    const btns = [...document.querySelectorAll('#'+id+' .opt, #'+id+' .brings')];
+    const i = btns.findIndex(b => b.classList.contains('sel'));
+    if (i >= 0) a[col] = vals[i];
+  }
+  return a;
+}
+async function saveAfterLogin(session){
+  const saved = JSON.parse(localStorage.getItem('mobo_answers') || '{}');
+  const user = session.user;
+  const r1 = await sb.from('profiles').upsert({ id: user.id, full_name: user.user_metadata?.full_name || user.user_metadata?.name || null });
+  if (r1.error) console.warn('profile not saved:', r1.error.message);
+  const r2 = await sb.from('onboarding_preferences').upsert({ user_id: user.id, ...saved, completed_at: new Date().toISOString() });
+  if (r2.error) console.warn('answers not saved:', r2.error.message);
+  localStorage.removeItem('mobo_answers');
+}
+async function loginWithGoogle(){
+  if (!sb) { show('location'); return; }          // not configured yet: old behaviour
+  localStorage.setItem('mobo_answers', JSON.stringify({ ...readAnswers(), skipped: skippedOnboarding }));
+  const { data: { session } } = await sb.auth.getSession();
+  if (session) { await saveAfterLogin(session); show('location'); return; }
+  localStorage.setItem('mobo_oauth_pending', '1');
+  const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname } });
+  if (error) { localStorage.removeItem('mobo_oauth_pending'); alert('Google sign-in failed: ' + error.message); }
+}
 
 let current, timer;
 function show(name){
@@ -197,8 +240,10 @@ phone.addEventListener('click', e=>{
     case 'next':    show(order[order.indexOf(current)+1]); break;
     case 'skip':    screen.classList.add('blurred'); break;
     case 'stay':    screen.classList.remove('blurred'); break;
-    case 'later':   show('allset'); break;
+    case 'later':   skippedOnboarding = true; show('allset'); break;
     case 'restart': show('splash'); break;
+    case 'google':  loginWithGoogle(); break;
+    case 'bgnext':  if (!sb) show('location'); break;   // design: tap anywhere continues; with real sign-in only the buttons do
     case 'pick':
       el.parentNode.querySelectorAll('.opt,.brings').forEach(b=>b.classList.toggle('sel', b===el)); break;
   }
@@ -215,6 +260,17 @@ addEventListener('resize', fit); fit();
 const [start, state] = location.hash.slice(1).split(':');
 show(order.includes(start) ? start : 'splash');
 if(state==='popup') document.getElementById(current).classList.add('blurred');
+
+// Coming back from Google: save the person and their answers, then go to the location screen
+if (sb && localStorage.getItem('mobo_oauth_pending')) {
+  sb.auth.getSession().then(async ({ data: { session } }) => {
+    if (!session) return;
+    localStorage.removeItem('mobo_oauth_pending');
+    await saveAfterLogin(session);
+    history.replaceState(null, '', location.pathname + '#location');
+    show('location');
+  });
+}
 </script>
 </body>
 </html>
