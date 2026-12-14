@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MOBO – Onboarding Prototype</title>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&family=Inter:wght@600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&family=Inter:wght@600&family=Roboto:wght@400&display=swap" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{height:100%;overflow:hidden;background:#1e1e1e}
@@ -52,6 +52,17 @@ button{border:0;background:none;font:inherit;color:inherit;cursor:pointer}
 .breathe{transform-origin:50% 88%;animation:breathe 4s ease-in-out infinite}
 .screen.on .shot{animation:rise .6s cubic-bezier(.2,.8,.2,1) both}
 @media (prefers-reduced-motion:reduce){.screen *{animation:none!important}}
+
+/* Login screen */
+.lg{left:20px;width:353px;color:#fff;font-weight:700;text-align:center}
+.lg1{top:406px;height:59px;border-radius:22px;background:#1d3901;font-size:18px;line-height:60px;padding:0;filter:drop-shadow(0 -1px 8.95px #407d01)}
+.lg2{top:477px;height:53px;border-radius:20px;background:#ffffff8f;color:#000;font-size:16px;line-height:54px;text-align:left;padding:0 0 0 56px}
+.login-title{left:32px;top:238px;width:325px;text-align:center;white-space:normal!important;font-weight:800;font-size:38px;line-height:50px}
+.login-or{left:150px;top:557px;width:96px;text-align:center;font:400 16px/36px Roboto,sans-serif;color:#4a4141}
+.screen.on .login-title{animation:rise .6s cubic-bezier(.2,.8,.2,1) .10s both}
+.screen.on .lg1{animation:rise .5s cubic-bezier(.2,.8,.2,1) .30s both}
+.screen.on .lg2{animation:rise .5s cubic-bezier(.2,.8,.2,1) .40s both}
+.screen.on .login-or{animation:rise .5s cubic-bezier(.2,.8,.2,1) .50s both}
 
 /* Skip popup: blurs the screen behind it, as in the design */
 .screen.blurred > :not(.status,.island,.dots,.popup,.topstrip){filter:blur(3.9px);pointer-events:none}
@@ -147,6 +158,16 @@ const screens = {
   budget: question('How much are you planning to spend?',
     ['₹1,20,000 – ₹1,60,000','₹80,000 – ₹1,20,000','₹40,000 – ₹80,000','Below ₹40,000'], 1, '0 -1px 8.9px #54a600',
     budgetDots) + popup,
+
+  login: `<div class="base"></div>
+    ${img('bg-plane1.png','left:-9px;top:-17px;width:409px;height:886px')}
+    ${img('bg-plane3.png',full+';filter:blur(11.4px)')}
+    <div class="full" data-act="next" style="cursor:pointer"></div>
+    ${status}${homebar()}
+    <p class="login-title">Sign In to Stay Connected.</p>
+    <button class="lg lg1" data-act="next">Continue with Email</button>
+    <button class="lg lg2" data-act="next">Continue with Phone Number</button>
+    <p class="login-or">OR</p>`,
 
   location: exported('location.png','iPhone 16 - 20',
     hot('skip',340,82,42,28,'Skip') + hot('next',21,734,352,53,'Allow Location') + hot('next',150,792,94,26,'Maybe Later')) + '<div class="topstrip"></div>' + popup,
